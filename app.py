@@ -219,7 +219,7 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs(
+tab1, tab2, tab3, tab4, tab5, tab6, tab7 = st.tabs(
     [
         "1 · Situación y datos",
         "2 · Exploración",
@@ -227,6 +227,7 @@ tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs(
         "4 · Inferencia",
         "5 · Segmentos",
         "6 · Recomendaciones",
+        "7 · Datos completos",
     ]
 )
 
@@ -385,7 +386,8 @@ segmentos accionables sin salir de la unidad de análisis que toma la decisión:
     )
     st.caption(
         "Se muestran ocho anuncios de ejemplo; las variables de anfitrión y licencia no "
-        "forman parte del conjunto de datos del proyecto."
+        "forman parte del conjunto de datos del proyecto. La tabla completa, con búsqueda "
+        "y descarga, está en la pestaña 7."
     )
 
 with tab2:
@@ -1395,4 +1397,138 @@ planeados con anticipación.</p>
         "Fuente: Inside Airbnb, Ciudad de México, corte 2026-09-23 "
         "(insideairbnb.com/get-the-data). Datos anonimizados para uso académico. "
         "Proyecto final INC-2505 · Análisis y exploración de datos."
+    )
+
+with tab7:
+    st.subheader("Datos completos y privacidad")
+    st.markdown(
+        """
+Esta sección reúne la **tabla completa que alimenta el dashboard**: 30,468 anuncios y
+17 variables. Puedes buscar, elegir columnas, recorrer todas las filas por páginas y
+descargar el archivo anonimizado. La tabla es la misma que usa el análisis; no se
+incluyen nombres, identificadores de anfitrión, licencias ni direcciones exactas.
+"""
+    )
+
+    dato1, dato2, dato3, dato4 = st.columns(4)
+    dato1.metric("Filas", f"{len(crudo):,}")
+    dato2.metric("Columnas", f"{crudo.shape[1]}")
+    dato3.metric("Identificadores personales", "0")
+    dato4.metric("Precisión de coordenadas", "3 decimales")
+
+    st.markdown(
+        """
+<div class="callout-blue">
+<strong>Qué se censuró y por qué.</strong> El archivo original de Inside Airbnb contiene
+nombre e identificador del anfitrión, URL del anuncio, texto libre y licencia. Para el
+proyecto se eliminaron esas columnas y se conservaron solo variables necesarias para el
+análisis. Las coordenadas se redondearon a 3 decimales (≈110 m) para reducir el riesgo de
+reidentificación. La columna <code>anuncios_por_anfitrion</code> es un conteo, no un
+identificador. El uso es académico y agregado; no se intenta identificar personas.
+</div>
+""",
+        unsafe_allow_html=True,
+    )
+
+    with st.expander("Columnas excluidas del dataset del proyecto", expanded=False):
+        excluidas = pd.DataFrame(
+            [
+                ("host_id", "Identificador del anfitrión", "Eliminada"),
+                ("host_name", "Nombre del anfitrión", "Eliminada"),
+                ("host_profile_id", "Identificador del perfil", "Eliminada"),
+                ("license", "Número de licencia", "Eliminada"),
+                ("listing_url", "URL pública del anuncio", "Eliminada"),
+                ("name / description", "Texto libre del anuncio", "Eliminada"),
+                ("latitude / longitude exactas", "Ubicación precisa", "Redondeadas a 3 decimales"),
+                ("neighbourhood", "Barrio original", "Se conserva la alcaldía agregada"),
+            ],
+            columns=["Columna original", "Contenido", "Tratamiento"],
+        )
+        st.dataframe(excluidas, hide_index=True)
+
+    st.markdown("#### Explorar la tabla")
+    control1, control2 = st.columns([2.1, 1])
+    with control1:
+        columnas_visibles = st.multiselect(
+            "Columnas visibles",
+            list(crudo.columns),
+            default=list(crudo.columns),
+            key="columnas_datos",
+        )
+    with control2:
+        filas_por_pagina = st.selectbox(
+            "Filas por página",
+            [100, 250, 500, 1000],
+            index=1,
+            key="filas_datos",
+        )
+
+    filtro1, filtro2 = st.columns([2, 1])
+    with filtro1:
+        busqueda = st.text_input(
+            "Buscar por alcaldía, tipo de propiedad, tipo de cuarto o superanfitrión",
+            placeholder="Ej. Cuauhtémoc, Casa, Cuarto privado",
+            key="busqueda_datos",
+        )
+    with filtro2:
+        solo_con_precio = st.checkbox(
+            "Solo con precio registrado",
+            value=False,
+            key="precio_datos",
+        )
+
+    base_datos = crudo
+    if solo_con_precio:
+        base_datos = base_datos[base_datos["precio"].notna()]
+    termino = busqueda.strip()
+    if termino:
+        columnas_texto = ["alcaldia", "tipo_propiedad", "tipo_cuarto", "superanfitrion"]
+        mascara = (
+            base_datos[columnas_texto]
+            .astype(str)
+            .apply(
+                lambda columna: columna.str.contains(
+                    termino, case=False, na=False, regex=False
+                )
+            )
+            .any(axis=1)
+        )
+        base_datos = base_datos[mascara]
+
+    total_filas = len(base_datos)
+    total_paginas = max(1, (total_filas + filas_por_pagina - 1) // filas_por_pagina)
+    pagina = st.number_input(
+        "Página",
+        min_value=1,
+        value=1,
+        step=1,
+        key="pagina_datos",
+        help=f"Hay {total_paginas} páginas con el filtro actual.",
+    )
+    pagina = min(int(pagina), total_paginas)
+    inicio = (pagina - 1) * filas_por_pagina
+    fin = min(inicio + filas_por_pagina, total_filas)
+    vista = base_datos.iloc[inicio:fin][columnas_visibles]
+
+    if len(columnas_visibles) == 0:
+        st.info("Selecciona al menos una columna para ver la tabla.")
+    elif total_filas == 0:
+        st.warning("No hay anuncios que coincidan con los filtros.")
+    else:
+        st.caption(
+            f"Mostrando {inicio + 1:,}–{fin:,} de {total_filas:,} anuncios. "
+            f"Página {pagina:,} de {total_paginas:,}."
+        )
+        st.dataframe(vista, hide_index=True, height=520, width="stretch")
+
+    st.download_button(
+        "Descargar CSV anonimizado completo",
+        data=crudo.to_csv(index=False).encode("utf-8-sig"),
+        file_name="airbnb_cdmx_datos_anonimizados.csv",
+        mime="text/csv",
+        help="Incluye las 30,468 filas y 17 columnas, sin nombres ni identificadores personales.",
+    )
+    st.caption(
+        "La descarga contiene el archivo completo, no solo la página visible. "
+        "Para regenerarlo desde la fuente original: python scripts/prepare_data.py."
     )
