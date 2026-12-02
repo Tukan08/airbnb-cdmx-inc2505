@@ -1,0 +1,10 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+.streamlit/secrets.toml
+.~lock.*#
+Indicaciones.png
+Rubrica_Evaluacion_Final_INC-2505.pdf
