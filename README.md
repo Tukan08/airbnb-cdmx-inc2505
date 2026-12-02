@@ -7,6 +7,8 @@ el mercado de rentas de corta estancia**.
 
 - **Dashboard publicado:** <https://proyectofina.streamlit.app/>
 - **Repositorio:** <https://github.com/Tukan08/airbnb-cdmx-inc2505>
+- **Presentación:** `entregables/presentacion_airbnb_cdmx.pptx` y su versión PDF.
+- **Informe:** `entregables/informe_airbnb_cdmx.pdf`.
 - **Fuente de datos:** Inside Airbnb, corte del **23 de septiembre de 2026**, Ciudad de
   México. <https://insideairbnb.com/get-the-data/>
 
@@ -54,6 +56,8 @@ cuatro tipos de cuarto.
   reidentificación. No se muestran direcciones exactas.
 - **Agregación:** los resultados se presentan por alcaldía, tipo de cuarto o segmento.
   Los anuncios individuales solo aparecen como ejemplos sin identificadores.
+- **Datos completos:** la pestaña 7 permite consultar y descargar las 30,468 filas, pero
+  solo con las 17 variables anonimizadas; no expone identificadores ni texto libre.
 - **Riesgo y límites:** los datos provienen de un raspado público de Airbnb y pueden
   estar desactualizados, duplicados o incompletos. No representan todo el mercado de
   hospedaje ni los precios efectivamente transaccionados. No se intenta reidentificar
@@ -74,6 +78,13 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
+Para regenerar la presentación y el informe (ambos generan sus PDF):
+
+```bash
+python scripts/generar_presentacion.py
+python scripts/generar_informe.py
+```
+
 Para regenerar el archivo de datos desde la fuente original:
 
 ```bash
@@ -86,13 +97,17 @@ identificadores. Requiere conexión a internet.
 ## 4. Estructura
 
 ```text
-app.py                      Dashboard Streamlit con seis pestañas
-analysis.py                 Carga, limpieza, EDA, t-test, regresión y K-means
-data/listings_cdmx.csv      Datos anonimizados del corte 2026-09-23
-scripts/prepare_data.py     Descarga y anonimización reproducible
-requirements.txt            Dependencias de la app
-.streamlit/config.toml      Tema visual
-README.md                   Documentación, rúbrica y guion de exposición
+app.py                            Dashboard Streamlit con siete pestañas
+analysis.py                       Carga, limpieza, EDA, t-test, regresión y K-means
+data/listings_cdmx.csv            Datos anonimizados del corte 2026-09-23
+scripts/prepare_data.py           Descarga y anonimización reproducible
+scripts/entregables_utils.py      Cálculos y gráficas compartidas de los entregables
+scripts/generar_presentacion.py   Genera la presentación PPTX y su PDF
+scripts/generar_informe.py        Genera el informe PDF
+entregables/                      Presentación, informe, gráficas y capturas
+requirements.txt                  Dependencias de la app
+.streamlit/config.toml            Tema visual
+README.md                         Documentación, rúbrica y guion de exposición
 ```
 
 ## 5. Metodología y mapeo a la rúbrica
@@ -104,7 +119,7 @@ README.md                   Documentación, rúbrica y guion de exposición
 | 3 | Preparación y limpieza (U3) | 15 | Pestaña 3 | Imputación por mediana, capping por winsorización P1–P99 y estandarización z-score; justificación de cada técnica; tabla y gráficas de antes/después; impacto sobre la correlación |
 | 4 | Análisis inferencial (U4) | 10 | Pestaña 4 | Prueba t de Welch con IC 95%, valor p y tamaño del efecto; regresión simple con Pearson; diagnóstico de supuestos y límites explícitos |
 | 5 | Técnica de exploración (U5) | 15 | Pestaña 5 | K-means con elección de k por silueta; perfil de cada segmento, nombre propio y acción distinta por segmento; lectura honesta de la separación |
-| 6 | Dashboard en Streamlit (U6) | 40 | App completa | Seis pestañas, filtros, selector de k, calculadora de precio, storytelling y recomendación sustentada; publicado en línea |
+| 6 | Dashboard en Streamlit (U6) | 40 | App completa | Siete pestañas, filtros, selector de k, calculadora de precio, tabla completa con privacidad y descarga, storytelling y recomendación sustentada; publicado en línea |
 
 Los pesos suman 100 puntos. La rúbrica es acumulativa: cada requisito se evalúa en
 Funcional, Comprendido, Original y Completo.
@@ -137,7 +152,14 @@ Funcional, Comprendido, Original y Completo.
   segmento estándar con precio cercano a la mediana y diferenciación por servicio; con
   una propiedad de 4+ recámaras, apuntar a grupos y cobrar por la propiedad completa.
 
-## 7. Decisiones metodológicas
+## 7. Entregables
+
+- **Presentación:** `entregables/presentacion_airbnb_cdmx.pptx` (12 diapositivas 16:9 con notas del expositor) y `entregables/presentacion_airbnb_cdmx.pdf`.
+- **Informe:** `entregables/informe_airbnb_cdmx.pdf` (26 páginas A4); explica cada pestaña, el origen de cada valor, los resultados y las conclusiones.
+- **Gráficas y capturas:** `entregables/assets/graficas/` y `entregables/assets/capturas/`.
+- **Reproducción:** `python scripts/generar_presentacion.py` y `python scripts/generar_informe.py` regeneran ambos documentos desde el mismo pipeline de la app.
+
+## 8. Decisiones metodológicas
 
 - **El precio faltante no se imputa:** es la variable objetivo; imputar 6.9% fabricaría
   el resultado que se quiere explicar. Se eliminan esas filas para los modelos.
@@ -157,7 +179,7 @@ Funcional, Comprendido, Original y Completo.
   valores son pequeñas. Se elige por parsimonia e interpretabilidad, y se advierte que
   la separación es moderada.
 
-## 8. Limitaciones
+## 9. Limitaciones
 
 - Corte transversal: no hay serie de tiempo ni estacionalidad.
 - Precio anunciado, no precio efectivamente pagado.
@@ -168,17 +190,19 @@ Funcional, Comprendido, Original y Completo.
 - Los segmentos son descriptivos y se traslapan; no son categorías naturales exactas.
 - Los resultados son asociativos, no causales.
 
-## 9. Despliegue en Streamlit Community Cloud
+## 10. Despliegue en Streamlit Community Cloud
 
-1. Crear el repositorio público en GitHub (ya creado en
-   <https://github.com/Tukan08/airbnb-cdmx-inc2505>).
-2. Entrar a <https://share.streamlit.io> con la cuenta de GitHub.
-3. Usar el enlace directo de despliegue:
+1. Repositorio público: <https://github.com/Tukan08/airbnb-cdmx-inc2505>.
+2. App publicada: <https://proyectofina.streamlit.app/> (branch `main`, archivo
+   `app.py`, Python 3.12).
+3. Streamlit Community Cloud redespliega automáticamente cada push a `main`. Si hiciera
+   falta, entrar a <https://share.streamlit.io>, abrir la app y usar **Reboot app**.
+4. Enlace directo de despliegue para una copia:
    <https://share.streamlit.io/deploy?repository=Tukan08/airbnb-cdmx-inc2505&branch=main&mainModule=app.py>
-4. Confirmar branch `main`, main file `app.py` y Python 3.12.
-5. Deploy. Copiar la URL pública y actualizarla en este README.
+5. Después de cada cambio, abrir la pestaña 7 y comprobar que aparecen las 30,468 filas y
+   el botón de descarga.
 
-## 10. Guion de exposición (6–7 minutos)
+## 11. Guion de exposición (6–7 minutos)
 
 1. **Situación y pregunta (0:00–0:45).** Abrir la pestaña 1. Explicar que un anfitrión
    nuevo debe decidir tipo, zona y precio; el dataset permite responderlo con 30,468
@@ -199,8 +223,9 @@ Funcional, Comprendido, Original y Completo.
 5. **Segmentos (4:15–5:30).** Pestaña 5. Mostrar la silueta y explicar por qué k = 3.
    Describir los tres segmentos y una acción distinta para cada uno. Aclarar que la
    silueta ≈ 0.20 indica traslape y que los segmentos son una herramienta descriptiva.
-6. **Cierre (5:30–6:30).** Pestaña 6. Resumir la recomendación por presupuesto y usar la
-   calculadora con una capacidad de 2–4 huéspedes en Cuauhtémoc. Terminar con las
+6. **Cierre (5:30–6:30).** Pestaña 6: resumir la recomendación por presupuesto y usar la
+   calculadora con una capacidad de 2–4 huéspedes en Cuauhtémoc. Pestaña 7: mostrar la
+   tabla completa, buscar “Cuauhtémoc” y señalar la descarga anonimizada. Terminar con las
    limitaciones y el siguiente paso (calendario, amenidades, serie de tiempo).
 
 ### Preguntas probables y respuestas breves
@@ -220,6 +245,10 @@ Funcional, Comprendido, Original y Completo.
 - **¿Qué riesgo ético tiene?** El dataset original incluye nombres y coordenadas; se
   eliminaron identificadores y se redondearon coordenadas. No se perfilan personas y
   los resultados son agregados.
+- **¿Dónde se ven todos los datos?** En la pestaña 7, con búsqueda, paginación y descarga
+  del CSV anonimizado de 17 columnas.
+- **¿Se pueden identificar anfitriones?** No. No hay nombres, IDs, licencias, URL ni
+  texto libre, y las coordenadas están redondeadas a 3 decimales.
 
 ## Créditos
 
