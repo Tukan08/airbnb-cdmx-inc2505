@@ -5,7 +5,7 @@ pregunta de decisión propia con datos reales de Airbnb en la Ciudad de México:
 de alojamiento, capacidad y alcaldía conviene ofrecer, y a qué precio, para competir en
 el mercado de rentas de corta estancia**.
 
-- **Dashboard publicado:** pendiente de despliegue en Streamlit Community Cloud.
+- **Dashboard publicado:** <https://proyectofina.streamlit.app/>
 - **Repositorio:** <https://github.com/Tukan08/airbnb-cdmx-inc2505>
 - **Fuente de datos:** Inside Airbnb, corte del **23 de septiembre de 2026**, Ciudad de
   México. <https://insideairbnb.com/get-the-data/>
