@@ -170,10 +170,12 @@ Funcional, Comprendido, Original y Completo.
 
 ## 9. Despliegue en Streamlit Community Cloud
 
-1. Crear el repositorio público en GitHub (ya creado por `gh`).
+1. Crear el repositorio público en GitHub (ya creado en
+   <https://github.com/Tukan08/airbnb-cdmx-inc2505>).
 2. Entrar a <https://share.streamlit.io> con la cuenta de GitHub.
-3. Elegir **New app** y el repositorio `Tukan08/airbnb-cdmx-inc2505`.
-4. Branch `main`, main file `app.py`, Python 3.12.
+3. Usar el enlace directo de despliegue:
+   <https://share.streamlit.io/deploy?repository=Tukan08/airbnb-cdmx-inc2505&branch=main&mainModule=app.py>
+4. Confirmar branch `main`, main file `app.py` y Python 3.12.
 5. Deploy. Copiar la URL pública y actualizarla en este README.
 
 ## 10. Guion de exposición (6–7 minutos)
